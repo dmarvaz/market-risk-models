@@ -1,0 +1,36 @@
+name: test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: python -m pip install --upgrade pip
+      - run: pip install -r requirements.txt
+      - run: ruff check . --exclude '*.ipynb'
+      - run: pytest -W error -q
+      - name: Execute notebooks
+        env:
+          MPLBACKEND: Agg
+          MPLCONFIGDIR: /tmp/matplotlib
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          for path in sorted(Path("models").glob("*/notebooks/demo.ipynb")):
+              namespace = {"__name__": "__main__"}
+              notebook = json.loads(path.read_text(encoding="utf-8"))
+              for cell in notebook["cells"]:
+                  if cell["cell_type"] == "code":
+                      source = "".join(cell["source"])
+                      exec(compile(source, str(path), "exec"), namespace)
+          PY
