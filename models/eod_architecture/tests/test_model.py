@@ -2,7 +2,11 @@
 
 import pandas as pd
 
-from models.eod_architecture.model import load_market_data, run_eod_process, validate_market_data
+from models.eod_architecture.model import (
+    load_market_data,
+    run_eod_process,
+    validate_market_data,
+)
 
 
 def test_validation_catches_missing_and_outlier() -> None:

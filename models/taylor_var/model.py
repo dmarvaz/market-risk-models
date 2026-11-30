@@ -1,8 +1,9 @@
-"""Taylor-approximated and full-revaluation Value at Risk."""
+""" Taylor-approximated and full-revaluation Value at Risk. """
 
 from collections.abc import Callable
 
 import numpy as np
+from numpy.typing import ArrayLike, NDArray
 from scipy.stats import norm
 
 
@@ -26,6 +27,45 @@ def delta_normal_var(
     if matrix.shape != (len(gradient), len(gradient)):
         raise ValueError("covariance shape must match delta")
     return float(norm.ppf(confidence) * np.sqrt(max(gradient @ matrix @ gradient, 0.0)))
+
+
+def taylor_pnl(
+    shocks: ArrayLike,
+    gradient: ArrayLike,
+    hessian: ArrayLike | None = None,
+) -> NDArray[np.float64]:
+    """Evaluate Taylor P&L on supplied factor shocks.
+
+    Args:
+        shocks: Matrix of shape (n_scenarios, n_factors).
+        gradient: Vector of first derivatives of shape (n_factors,).
+        hessian: Optional matrix of second derivatives of shape
+            (n_factors, n_factors), including cross derivatives.
+
+    Returns:
+        Scenario P&L of shape (n_scenarios,).
+
+    Raises:
+        ValueError: The shocks and sensitivities have incompatible shapes.
+    """
+    shock_matrix = np.asarray(shocks, dtype=np.float64)
+    gradient_vector = np.asarray(gradient, dtype=np.float64)
+    if shock_matrix.ndim != 2 or gradient_vector.shape != (shock_matrix.shape[1],):
+        raise ValueError("shocks and gradient must share the same factor dimension")
+
+    linear_pnl = shock_matrix @ gradient_vector
+    if hessian is None:
+        return linear_pnl
+
+    hessian_matrix = np.asarray(hessian, dtype=np.float64)
+    n_factors = shock_matrix.shape[1]
+    if hessian_matrix.shape != (n_factors, n_factors):
+        raise ValueError("hessian must have shape (n_factors, n_factors)")
+
+    quadratic_pnl = 0.5 * np.einsum(
+        "bi,ij,bj->b", shock_matrix, hessian_matrix, shock_matrix
+    )
+    return linear_pnl + quadratic_pnl
 
 
 def delta_gamma_var(
@@ -57,7 +97,7 @@ def delta_gamma_var(
         raise ValueError("gamma and covariance must match delta")
     rng = np.random.default_rng(seed)
     shocks = rng.multivariate_normal(np.zeros(len(gradient)), matrix, n_sim)
-    pnl = shocks @ gradient + 0.5 * np.einsum("bi,ij,bj->b", shocks, hessian, shocks)
+    pnl = taylor_pnl(shocks, gradient, hessian)
     losses = -pnl
     return {"losses": losses, "var": float(np.quantile(losses, confidence))}
 
