@@ -1,11 +1,11 @@
 # market-risk-models
 
-An educational, self-contained Python 3.11 repository covering 
-1.market-risk measurement; 
+An educational, self-contained Python 3.11 repository covering
+1.market-risk measurement;
 2.controls;
-3.end-of-day operations; 
+3.end-of-day operations;
 4.reporting;
-5.interpretable FRTB Standardised Approach prototype. 
+5.interpretable FRTB Standardised Approach prototype.
 
 Every example uses deterministic synthetic data; no network or external data file is required.
 
@@ -40,3 +40,13 @@ The implementations favor transparent formulas and small functions over producti
 - Basel Committee on Banking Supervision, *Minimum capital requirements for market risk*.
 - Danielsson, J., *Financial Risk Forecasting*.
 - McNeil, Frey and Embrechts, *Quantitative Risk Management*.
+
+
+## Fixed-Income What-If Lab (v0.1.0)
+
+This project includes a deterministic curve-to-risk engine for a synthetic 2-year fixed-rate bond and a parallel-DV01-neutralizing 1-year hedge (internal market risk calculation; not regulatory FRTB).
+
+### Run the Management Report
+
+```bash
+python -m models.fixed_income.report
