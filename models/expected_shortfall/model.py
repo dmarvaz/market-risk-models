@@ -1,10 +1,14 @@
 """Historical or simulated Expected Shortfall calculations."""
 
+from math import ceil
+
 import numpy as np
-from numpy.typing import ArrayLike
+from numpy.typing import ArrayLike, NDArray
 
 
-def expected_shortfall(losses: np.ndarray, confidence: float = 0.975) -> dict[str, float]:
+def expected_shortfall(
+    losses: np.ndarray, confidence: float = 0.975
+) -> dict[str, float]:
     """Calculate VaR and the mean loss beyond VaR.
 
     Args:
@@ -25,34 +29,55 @@ def expected_shortfall(losses: np.ndarray, confidence: float = 0.975) -> dict[st
 
 
 def empirical_var_es(losses: ArrayLike, confidence: float) -> tuple[float, float]:
-    """Compute empirical VaR and ES using the step-quantile convention.
+    """Calculate nearest-rank VaR and fractional-tail expected shortfall.
 
     Args:
-        losses: Nonempty one-dimensional sample of finite losses, defined
-            as negative P&L.
-        confidence: Confidence level strictly between zero and one.
+        losses: Finite one-dimensional losses in scenario order.
+        confidence: Loss confidence level strictly between zero and one.
 
     Returns:
-        VaR at order statistic ceil(n * confidence), followed by ES.
-        ES averages the upper tail with fractional weight at its cutoff.
+        Tuple containing empirical VaR and expected shortfall.
 
     Raises:
-        ValueError: The sample or confidence is invalid.
+        ValueError: If the losses or the confidence level are invalid.
     """
-    sample = np.asarray(losses, dtype=np.float64)
-    if sample.ndim != 1 or sample.size == 0 or not np.isfinite(sample).all():
-        raise ValueError("losses must be a nonempty vector of finite values")
-    if not 0.0 < confidence < 1.0:
-        raise ValueError("confidence must be strictly between zero and one")
-
-    ordered = np.sort(sample)
-    rank = int(np.ceil(ordered.size * confidence))
-    var = float(ordered[rank - 1])
-
-    tail_mass = ordered.size * (1.0 - confidence)
-    tail_count = int(np.ceil(tail_mass))
-    tail = ordered[-tail_count:]
-    weights = np.ones(tail_count, dtype=np.float64)
-    weights[0] = tail_mass - (tail_count - 1)
-    es = float((weights / tail_mass) @ tail)
+    var, es, _ = empirical_var_es_with_weights(losses, confidence)
     return var, es
+
+
+def empirical_var_es_with_weights(
+    losses: ArrayLike,
+    confidence: float,
+) -> tuple[float, float, NDArray[np.float64]]:
+    """Calculate empirical VaR, ES, and the scenario weights used for ES.
+
+    Args:
+        losses: Finite one-dimensional losses in scenario order.
+        confidence: Loss confidence level strictly between zero and one.
+
+    Returns:
+        VaR, ES, and normalized fractional tail weights in original scenario
+        order. Ties are ranked in input order.
+
+    Raises:
+        ValueError: If losses are empty, non-finite, or not one-dimensional,
+            or if the confidence level is outside (0, 1).
+    """
+    values = np.asarray(losses, dtype=np.float64)
+    if values.ndim != 1 or values.size == 0 or not np.isfinite(values).all():
+        raise ValueError("losses must be finite, non-empty, and one-dimensional")
+    if not 0.0 < confidence < 1.0:
+        raise ValueError("confidence must lie between zero and one")
+
+    order = np.argsort(values, kind="stable")
+    ordered = values[order]
+    n = values.size
+    edges = np.arange(n + 1, dtype=np.float64) / n
+    tail_mass_by_rank = np.maximum(0.0, edges[1:] - np.maximum(edges[:-1], confidence))
+    tail_probability = 1.0 - confidence
+
+    weights = np.empty_like(values)
+    weights[order] = tail_mass_by_rank / tail_probability
+    var = float(ordered[ceil(n * confidence) - 1])
+    es = float(ordered @ tail_mass_by_rank / tail_probability)
+    return var, es, weights
