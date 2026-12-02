@@ -50,3 +50,28 @@ This project includes a deterministic curve-to-risk engine for a synthetic 2-yea
 
 ```bash
 python -m models.fixed_income.report
+
+
+## Out-of-Sample Backtesting (v0.2.0)
+
+The backtest uses daily 1-year and 2-year U.S. Treasury constant-maturity yields from January 1, 2022 through December 31, 2024. The downloader pairs observations by date and converts percentage yields to decimal rates. The source series are [DGS1](https://fred.stlouisfed.org/series/DGS1) and [DGS2](https://fred.stlouisfed.org/series/DGS2).
+
+Each one-day forecast applies the previous 250 paired rate changes to the prior close's curve and revalues a fixed $1,000,000 face-value, 5% coupon bond. An exception occurs when the hypothetical loss under the observed rate move exceeds the rolling 99% historical VaR.
+
+Run from the repository root.
+
+```bash
+python scripts/fetch_fred_rates.py
+python -m models.fixed_income.backtest_report
+```
+
+| Metric | Result |
+|---|---:|
+| Evaluation period | 2023-01-05 to 2024-12-31 |
+| Exceptions over the full period | 4 / 498 |
+| Exceptions over the last 250 evaluated sessions | 2 / 250 |
+| Basel traffic light | Green |
+| Kupiec coverage p-value | 0.647660 |
+| Christoffersen independence p-value | 0.798898 |
+
+![Realized loss versus rolling 99% historical VaR, with exceptions marked](docs/fixed_income_backtest.png)
