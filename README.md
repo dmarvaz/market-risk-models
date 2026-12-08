@@ -89,6 +89,36 @@ python -m models.fixed_income.factor_report
 
 ![PCA on factor correlations and MXN P&L variance attribution](docs/fixed_income_factor_risk.png)
 
+## FX Hedging & Stress Testing (v0.4.0)
+
+The stress report compares a two-year USD bond valued in MXN with the same bond
+hedged by a one-year short USD/MXN forward. It uses the latest date shared by the
+local Treasury yield and Banxico FIX files.
+
+The forward sells a USD amount equal to the bond's base USD present value at the
+at-the-money forward strike. The notional and strike stay fixed across scenarios.
+Forward valuation uses continuous discounting, with the 1Y Treasury quote as the
+USD rate proxy and a fixed 10% MXN rate. Discounting the USD leg leaves a residual
+spot exposure.
+
+| Scenario | US 1Y | US 2Y | USD/MXN spot |
+| --- | ---: | ---: | ---: |
+| Risk-Off | +100 bp | +100 bp | +15% |
+| Adverse (MXN Rally + US Hike) | +100 bp | +100 bp | −15% |
+| Parallel US Hike | +100 bp | +100 bp | 0% |
+
+Run from the repository root.
+
+```bash
+python -m models.fixed_income.stress_report
+```
+
+The console shows full-revaluation P&L, first-order rate and spot contributions,
+and the nonlinear residual for the bond, the forward, and the hedged book.
+The adverse-scenario waterfall reconciles both legs to the net hedged P&L.
+
+![Adverse FX stress waterfall](docs/fixed_income_stress_waterfall.png)
+
 ## Scope
 
 The implementations favor transparent formulas and small functions over production optimization. Monetary scaling is controlled by the supplied weights or sensitivities. Regulatory parameters are educational representative values and must not replace the current Basel text, jurisdictional rules, model governance, independent validation, or licensed market data.
