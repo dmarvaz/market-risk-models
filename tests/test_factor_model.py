@@ -4,9 +4,7 @@ from io import StringIO
 
 import numpy as np
 
-from models.fixed_income.bond import bond_cashflows, price_bond
-from models.fixed_income.curve import bootstrap_curve
-from models.fixed_income.factor_model import (
+from models.cross_asset.factor_model import (
     bond_factor_exposures,
     correlation_pca,
     covariance_and_correlation,
@@ -14,6 +12,8 @@ from models.fixed_income.factor_model import (
     factor_changes,
     load_factor_history,
 )
+from models.fixed_income.bond import bond_cashflows, price_bond
+from models.fixed_income.curve import bootstrap_curve
 
 
 def test_factor_changes_use_common_dates_and_correct_units() -> None:

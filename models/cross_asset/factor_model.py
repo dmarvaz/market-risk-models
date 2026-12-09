@@ -10,10 +10,10 @@ from typing import TextIO
 import numpy as np
 from numpy.typing import NDArray
 
-from .bond import bond_cashflows, price_bond
-from .curve import bootstrap_curve
-from .data_ingestion import load_quote_history
-from .sensitivities import quote_sensitivities
+from models.fixed_income.bond import bond_cashflows, price_bond
+from models.fixed_income.curve import bootstrap_curve
+from models.fixed_income.data_ingestion import load_quote_history
+from models.fixed_income.sensitivities import quote_sensitivities
 
 FloatArray = NDArray[np.float64]
 FACTOR_NAMES = ("dq1", "dq2", "r_fx")

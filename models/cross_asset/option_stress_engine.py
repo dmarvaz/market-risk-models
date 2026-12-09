@@ -4,7 +4,8 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from math import isfinite
 
-from .fx_option import fx_option_greeks, price_fx_option
+from models.fx.fx_option import fx_option_greeks, price_fx_option
+
 from .stress_engine import (
     _FORWARD_YEARS,
     _MXN_RATE,

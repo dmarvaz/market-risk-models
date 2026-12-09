@@ -4,14 +4,14 @@ from math import exp
 
 import pytest
 
+from models.cross_asset.stress_engine import StressScenario, evaluate_stress_scenarios
 from models.fixed_income.bond import bond_cashflows, price_bond
 from models.fixed_income.curve import bootstrap_curve
-from models.fixed_income.fx_forward import (
+from models.fx.fx_forward import (
     fair_forward_strike,
     fx_forward_sensitivities,
     price_fx_forward,
 )
-from models.fixed_income.stress_engine import StressScenario, evaluate_stress_scenarios
 
 _SPOT = 20.0
 _QUOTES = (0.05, 0.06)

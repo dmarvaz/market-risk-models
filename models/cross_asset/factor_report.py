@@ -9,7 +9,8 @@ from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
 from matplotlib.ticker import MaxNLocator, PercentFormatter
 
-from .bond import bond_cashflows
+from models.fixed_income.bond import bond_cashflows
+
 from .factor_model import (
     FACTOR_NAMES,
     FloatArray,

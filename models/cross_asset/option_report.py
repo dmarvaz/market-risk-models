@@ -8,7 +8,8 @@ from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
 from matplotlib.ticker import MaxNLocator, StrMethodFormatter
 
-from .bond import bond_cashflows
+from models.fixed_income.bond import bond_cashflows
+
 from .factor_model import load_factor_history
 from .option_stress_engine import (
     OptionStressResult,

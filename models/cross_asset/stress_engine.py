@@ -4,10 +4,14 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from math import isfinite
 
-from .bond import price_bond
-from .curve import bootstrap_curve
-from .fx_forward import fair_forward_strike, fx_forward_sensitivities, price_fx_forward
-from .sensitivities import quote_sensitivities
+from models.fixed_income.bond import price_bond
+from models.fixed_income.curve import bootstrap_curve
+from models.fixed_income.sensitivities import quote_sensitivities
+from models.fx.fx_forward import (
+    fair_forward_strike,
+    fx_forward_sensitivities,
+    price_fx_forward,
+)
 
 _MXN_RATE = 0.10
 _FORWARD_YEARS = 1.0

@@ -4,18 +4,18 @@ from math import erf, exp, nextafter, sqrt
 
 import pytest
 
+from models.cross_asset.option_stress_engine import (
+    OptionStressScenario,
+    evaluate_option_stress_scenarios,
+)
+from models.cross_asset.stress_engine import evaluate_stress_scenarios
 from models.fixed_income.bond import bond_cashflows
-from models.fixed_income.fx_option import (
+from models.fx.fx_option import (
     OptionType,
     fx_option_greeks,
     implied_volatility,
     price_fx_option,
 )
-from models.fixed_income.option_stress_engine import (
-    OptionStressScenario,
-    evaluate_option_stress_scenarios,
-)
-from models.fixed_income.stress_engine import evaluate_stress_scenarios
 
 _NOTIONAL = 1_000_000.0
 _SPOT = 20.7862
