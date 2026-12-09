@@ -121,6 +121,8 @@ Risk-Off and Adverse shock both USD yields by +100 bp, spot by +15% and −15% r
 
 Run `python -m models.fixed_income.option_report` to print the stress tables and generate [`docs/fixed_income_option_payoff.png`](docs/fixed_income_option_payoff.png). The terminal chart varies USD/MXN by ±25%, holds the bond's USD PV fixed, and deducts the cash amount of the initial put premium. The put-hedged P&L is flat below the strike and rises with USD/MXN above it.
 
+![FX hedge P&L at expiry](docs/fixed_income_option_payoff.png)
+
 ## Scope
 
 The implementations favor transparent formulas and small functions over production optimization. Monetary scaling is controlled by the supplied weights or sensitivities. Regulatory parameters are educational representative values and must not replace the current Basel text, jurisdictional rules, model governance, independent validation, or licensed market data.
