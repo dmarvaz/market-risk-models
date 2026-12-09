@@ -21,6 +21,8 @@ The core modules and full `pytest` suite run 100% offline using deterministic sy
 
 ## Quick start
 
+See [Model Note: USD/MXN Risk Engine Evolution](docs/notes/usd_bond_mxn_risk_model_note.md) for methodology, verified results, and governance boundaries.
+
 ```bash
 python -m venv .venv
 source .venv/bin/activate  # Windows: .venv\Scripts\activate
